@@ -1,5 +1,7 @@
 # Proyecto final
 
+**Autora:** Sonia Martinez Coronado (`soalmaco-git`)
+
 Completa este archivo en tu repositorio, en `main` (sin ramas), y guárdalo con un commit (o edítalo en la web de GitHub). Es tu entrega: si no te toca mostrar en vivo, el instructor lo revisa por escrito.
 
 ## Función elegida
