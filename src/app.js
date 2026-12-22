@@ -2,7 +2,8 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-const { listarSalas } = require('./salas');
+const { listarSalas, buscarSala } = require('./salas');
+const { esFechaValida, verReservas } = require('./reservas');
 
 const CARPETA_PUBLICA = path.join(__dirname, '..', 'public');
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8' };
@@ -32,6 +33,17 @@ function servirArchivo(res, ruta) {
   fs.createReadStream(archivo).pipe(res);
 }
 
+// GET /api/salas/:id/reservas?fecha=AAAA-MM-DD
+function responderReservas(res, id, fecha) {
+  const sala = buscarSala(id);
+  if (!sala) return responderJson(res, 404, { error: 'La sala no existe' });
+  if (!fecha) return responderJson(res, 400, { error: 'Falta la fecha' });
+  if (!esFechaValida(fecha)) {
+    return responderJson(res, 400, { error: 'La fecha no es válida; usa AAAA-MM-DD' });
+  }
+  return responderJson(res, 200, verReservas(sala.id, fecha));
+}
+
 async function manejar(req, res) {
   const url = new URL(req.url, 'http://localhost');
   const ruta = url.pathname;
@@ -41,6 +53,10 @@ async function manejar(req, res) {
   }
   if (req.method === 'GET' && ruta === '/api/salas') {
     return responderJson(res, 200, listarSalas());
+  }
+  const rutaReservas = ruta.match(/^\/api\/salas\/([^/]+)\/reservas$/);
+  if (req.method === 'GET' && rutaReservas) {
+    return responderReservas(res, rutaReservas[1], url.searchParams.get('fecha'));
   }
   if (ruta.startsWith('/api/')) {
     return responderJson(res, 404, { error: 'Ruta no encontrada' });
